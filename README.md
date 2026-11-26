@@ -11,12 +11,16 @@ A cafe discovery web app for New York City, built with HTML, CSS, and vanilla Ja
 - **OpenStreetMap + Overpass API** — primary cafe listings and map tiles
 - **NYC Open Data** — fallback coffee/tea listings when Overpass is unavailable
 
+## Live site
+
+[https://cafe-finder-nyc.vercel.app/](https://cafe-finder-nyc.vercel.app/)
+
 ## Run locally
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). The app tries OpenStreetMap first and falls back to the NYC Health Department restaurant inspection dataset (the Coffee/Tea category). No API key is required.
+For local testing, visit `http://localhost:8000`. The app tries OpenStreetMap first and falls back to the NYC Health Department restaurant inspection dataset (the Coffee/Tea category). No API key is required.
 
 The public Overpass service and OpenStreetMap tile servers are community resources and may have rate limits or temporary outages. NYC's Coffee/Tea category can include businesses that serve coffee or tea but are not cafes. Leaflet is loaded from unpkg. Map data © OpenStreetMap contributors.
