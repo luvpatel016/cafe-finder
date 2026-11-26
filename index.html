@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find your next favorite cafe in New York City.">
+    <meta name="theme-color" content="#f8f6f1">
+    <title>Little Cup — NYC Cafe Finder</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Cafe Finder NYC home">
+          <span class="brand-mark" aria-hidden="true">☕</span>
+          <span>little <strong>cup</strong></span>
+          <span class="brand-city">NEW YORK CITY</span>
+        </a>
+        <nav class="top-nav" aria-label="Main navigation">
+          <a class="nav-active" href="#explore">Explore</a>
+          <a href="#about">About</a>
+        </nav>
+        <div class="topbar-note"><span class="live-dot"></span> A city full of good coffee</div>
+      </header>
+
+      <section class="intro" id="explore">
+        <div class="intro-copy">
+          <p class="eyebrow"><span aria-hidden="true">⌖</span> YOUR NEIGHBORHOOD, YOUR NEXT CUP</p>
+          <h1>Find your <em>little</em><br>corner of the city.</h1>
+          <p class="intro-description">
+            Independent cafes, familiar favorites, and a table that feels like yours.
+          </p>
+        </div>
+        <div class="city-stamp" aria-hidden="true">
+          <span>40°43′N</span><span class="stamp-line"></span><span>74°00′W</span>
+        </div>
+      </section>
+
+      <section class="finder-panel" aria-label="Find a cafe">
+        <div class="finder-toolbar">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+            <span class="sr-only">Search cafes, neighborhoods, or coffee</span>
+            <input id="search" type="search" placeholder="Try “East Village” or “espresso”" autocomplete="off">
+            <kbd>⌘ K</kbd>
+          </label>
+          <label class="borough-select">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"></path></svg>
+            <span class="sr-only">Filter by borough</span>
+            <select id="borough">
+              <option value="">All boroughs</option>
+              <option value="manhattan">Manhattan</option>
+              <option value="brooklyn">Brooklyn</option>
+              <option value="queens">Queens</option>
+              <option value="bronx">Bronx</option>
+              <option value="staten island">Staten Island</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="finder-body">
+          <aside class="results-pane" aria-label="Cafe results">
+            <div class="results-heading">
+              <div>
+                <p class="eyebrow">THE CITY IS YOURS</p>
+                <h2 id="results-title">Finding your cafes…</h2>
+              </div>
+              <span class="results-icon" aria-hidden="true">☕</span>
+            </div>
+            <div class="state-message" id="status" role="status" aria-live="polite">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Finding cafes around the five boroughs…</span>
+            </div>
+            <button class="retry-button" id="retry" type="button" hidden>Try again</button>
+            <div class="cafe-list" id="cafe-list"></div>
+            <p class="data-note" id="data-note" hidden>
+              A living list, mapped with help from OpenStreetMap.
+            </p>
+          </aside>
+
+          <div class="map-pane" aria-label="Map of New York City cafes">
+            <div id="map" class="cafe-map" aria-label="Interactive map showing cafes in New York City"></div>
+            <div class="map-caption"><span class="map-caption-dot"></span> NEW YORK, NY</div>
+            <div class="map-legend"><span></span> Cafes worth the detour</div>
+          </div>
+        </div>
+      </section>
+
+      <footer id="about" class="footer">
+        <span>Made for slow mornings and long walks.</span>
+        <span>Cafe data: OpenStreetMap / NYC Open Data · Map © OpenStreetMap contributors</span>
+      </footer>
+    </main>
+  </body>
+</html>

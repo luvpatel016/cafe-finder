@@ -1,0 +1,305 @@
+"use strict";
+
+const NYC_BOUNDS = "(40.4774,-74.2591,40.9176,-73.7004)";
+const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+const NYC_OPEN_DATA_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json";
+const elements = {
+  search: document.querySelector("#search"),
+  borough: document.querySelector("#borough"),
+  title: document.querySelector("#results-title"),
+  status: document.querySelector("#status"),
+  list: document.querySelector("#cafe-list"),
+  note: document.querySelector("#data-note"),
+  retry: document.querySelector("#retry"),
+};
+
+let cafes = [];
+let markers = new Map();
+let selectedCafeId = null;
+let hasLoaded = false;
+let cafeDataSource = "";
+let map;
+
+function createMap() {
+  if (!window.L) {
+    showError("The map library did not load. Check your connection and try again.");
+    return;
+  }
+
+  map = L.map("map", { scrollWheelZoom: false }).setView([40.7306, -73.9866], 11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+}
+
+function toCafe(element) {
+  const tags = element.tags || {};
+  const lat = element.lat ?? element.center?.lat;
+  const lon = element.lon ?? element.center?.lon;
+  if (!tags.name || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+  const street = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+  return {
+    id: `${element.type}-${element.id}`,
+    name: tags.name,
+    lat,
+    lon,
+    address: street || tags["addr:suburb"] || tags["addr:neighbourhood"] || "Address not listed",
+    borough: tags["addr:borough"] || tags["addr:city"] || tags["addr:suburb"] || "",
+    cuisine: (tags.cuisine || "Cafe").replaceAll(";", ", "),
+    openingHours: tags.opening_hours || "",
+    website: tags.website || tags["contact:website"] || "",
+    wifi: ["yes", "free", "customers"].includes(tags.internet_access || ""),
+    outdoorSeating: tags.outdoor_seating === "yes",
+  };
+}
+
+function toNycCafe(row) {
+  const lat = Number(row.latitude);
+  const lon = Number(row.longitude);
+  if (!row.dba || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+  return {
+    id: `nyc-${row.camis}`,
+    name: row.dba,
+    lat,
+    lon,
+    address: [row.building, row.street, row.boro].filter(Boolean).join(" "),
+    borough: row.boro || "",
+    cuisine: "Coffee/Tea",
+    openingHours: "",
+    website: "",
+    wifi: false,
+    outdoorSeating: false,
+  };
+}
+
+function safeWebsite(value) {
+  try {
+    const url = new URL(value.startsWith("http") ? value : `https://${value}`);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function makeTag(text, iconText) {
+  const tag = document.createElement("span");
+  if (iconText) {
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = iconText;
+    tag.append(icon, document.createTextNode(` ${text}`));
+  } else {
+    tag.textContent = text;
+  }
+  return tag;
+}
+
+function makeCafeCard(cafe, index) {
+  const article = document.createElement("article");
+  article.className = `cafe-card${cafe.id === selectedCafeId ? " cafe-card-selected" : ""}`;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "cafe-card-main";
+  button.setAttribute("aria-pressed", String(cafe.id === selectedCafeId));
+  button.addEventListener("click", () => selectCafe(cafe.id, true));
+
+  const topLine = document.createElement("div");
+  topLine.className = "card-topline";
+  const number = document.createElement("span");
+  number.className = "card-index";
+  number.textContent = String(index + 1).padStart(2, "0");
+  const cuisine = document.createElement("span");
+  cuisine.className = "card-cuisine";
+  cuisine.textContent = cafe.cuisine;
+  const arrow = document.createElement("span");
+  arrow.className = "card-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  topLine.append(number, cuisine, arrow);
+
+  const title = document.createElement("h3");
+  title.textContent = cafe.name;
+  const address = document.createElement("p");
+  address.className = "card-address";
+  const pin = document.createElement("span");
+  pin.setAttribute("aria-hidden", "true");
+  pin.textContent = "⌖";
+  address.append(pin, document.createTextNode(` ${cafe.address}`));
+
+  const tags = document.createElement("div");
+  tags.className = "card-tags";
+  if (cafe.wifi) tags.append(makeTag("Wi-Fi", "⌁"));
+  if (cafe.outdoorSeating) tags.append(makeTag("Outdoor seating"));
+  if (cafe.openingHours) tags.append(makeTag(cafe.openingHours));
+
+  button.append(topLine, title, address, tags);
+  article.append(button);
+
+  const website = safeWebsite(cafe.website);
+  if (website) {
+    const link = document.createElement("a");
+    link.className = "card-website";
+    link.href = website;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Visit website ↗";
+    article.append(link);
+  }
+  return article;
+}
+
+function createPopup(cafe) {
+  const popup = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = cafe.name;
+  const address = document.createElement("div");
+  address.textContent = cafe.address;
+  popup.append(title, address);
+  return popup;
+}
+
+function updateMap(list) {
+  if (!map) return;
+  markers.forEach((marker) => marker.remove());
+  markers.clear();
+
+  for (const cafe of list) {
+    const marker = L.circleMarker([cafe.lat, cafe.lon], {
+      radius: cafe.id === selectedCafeId ? 9 : 6,
+      color: "#fffaf2",
+      weight: 3,
+      fillColor: cafe.id === selectedCafeId ? "#b95837" : "#df855c",
+      fillOpacity: 1,
+    }).addTo(map);
+    marker.bindPopup(createPopup(cafe));
+    marker.on("click", () => selectCafe(cafe.id, true));
+    markers.set(cafe.id, marker);
+  }
+}
+
+function selectCafe(id, moveMap) {
+  selectedCafeId = id;
+  render();
+  const cafe = cafes.find((item) => item.id === id);
+  if (moveMap && cafe) {
+    map.flyTo([cafe.lat, cafe.lon], Math.max(map.getZoom(), 15), { duration: 0.6 });
+    markers.get(id)?.openPopup();
+  }
+}
+
+function getFilteredCafes() {
+  const query = elements.search.value.trim().toLocaleLowerCase();
+  const borough = elements.borough.value;
+  return cafes.filter((cafe) => {
+    const searchable = `${cafe.name} ${cafe.address} ${cafe.borough} ${cafe.cuisine}`.toLocaleLowerCase();
+    return (!query || searchable.includes(query)) &&
+      (!borough || `${cafe.borough} ${cafe.address}`.toLocaleLowerCase().includes(borough));
+  });
+}
+
+function render() {
+  if (!hasLoaded) return;
+  const filtered = getFilteredCafes();
+  elements.title.textContent = `${filtered.length} ${filtered.length === 1 ? "place" : "places"} to pause`;
+  elements.status.hidden = filtered.length > 0;
+  elements.status.textContent = cafes.length
+    ? "No cafes match that search. Try another name or borough."
+    : "No named cafes were found. Try again later.";
+  elements.list.replaceChildren(...filtered.map(makeCafeCard));
+  elements.note.hidden = filtered.length === 0;
+  elements.note.textContent = cafeDataSource === "OpenStreetMap"
+    ? "Cafe details are community maintained through OpenStreetMap."
+    : "NYC Health Department coffee/tea listings; some may be other coffee/tea businesses.";
+  updateMap(filtered);
+}
+
+function showError(message) {
+  elements.status.replaceChildren(document.createTextNode(message));
+  elements.status.hidden = false;
+  elements.status.classList.add("error-message");
+  elements.retry.hidden = false;
+  elements.title.textContent = "Cafe listings unavailable";
+  elements.note.hidden = true;
+}
+
+async function loadCafes() {
+  elements.retry.hidden = true;
+  elements.status.hidden = false;
+  elements.status.classList.remove("error-message");
+  elements.status.replaceChildren(
+    Object.assign(document.createElement("span"), { className: "spinner", "aria-hidden": "true" }),
+    document.createTextNode("Finding cafes around the five boroughs…"),
+  );
+  elements.title.textContent = "Finding your cafes…";
+  elements.list.replaceChildren();
+
+  const query = `[out:json][timeout:25];(node["amenity"="cafe"]["name"]${NYC_BOUNDS};way["amenity"="cafe"]["name"]${NYC_BOUNDS};relation["amenity"="cafe"]["name"]${NYC_BOUNDS};);out center tags;`;
+
+  try {
+    const overpassController = new AbortController();
+    const overpassTimeout = setTimeout(() => overpassController.abort(), 6000);
+    try {
+      const response = await fetch(OVERPASS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: new URLSearchParams({ data: query }),
+        signal: overpassController.signal,
+      });
+      if (!response.ok) throw new Error(`Overpass returned HTTP ${response.status}.`);
+      const data = await response.json();
+      const openStreetMapCafes = (data.elements || [])
+        .map(toCafe)
+        .filter(Boolean)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      if (openStreetMapCafes.length === 0) {
+        throw new Error("Overpass returned no named cafes.");
+      }
+      cafes = openStreetMapCafes;
+      cafeDataSource = "OpenStreetMap";
+    } catch (overpassError) {
+      console.warn("Overpass is unavailable; trying NYC Open Data.", overpassError);
+      elements.status.replaceChildren(
+        Object.assign(document.createElement("span"), { className: "spinner", "aria-hidden": "true" }),
+        document.createTextNode("Switching to NYC Health Department listings…"),
+      );
+      const params = new URLSearchParams({
+        $select: "camis,dba,boro,building,street,cuisine_description,latitude,longitude",
+        $where: "cuisine_description = 'Coffee/Tea' AND latitude IS NOT NULL AND longitude IS NOT NULL",
+        $group: "camis,dba,boro,building,street,cuisine_description,latitude,longitude",
+        $order: "dba",
+        $limit: "5000",
+      });
+      const response = await fetch(`${NYC_OPEN_DATA_URL}?${params}`);
+      if (!response.ok) throw new Error(`NYC Open Data returned HTTP ${response.status}.`);
+      const rows = await response.json();
+      cafes = rows.map(toNycCafe).filter(Boolean);
+      cafeDataSource = "NYC Open Data";
+    } finally {
+      clearTimeout(overpassTimeout);
+    }
+
+    hasLoaded = true;
+    elements.status.hidden = true;
+    elements.retry.hidden = true;
+    render();
+  } catch (error) {
+    console.error("Could not load cafes from OpenStreetMap or NYC Open Data.", error);
+    showError("Cafe listings are temporarily unavailable. Check your connection and try again.");
+  }
+}
+
+createMap();
+elements.search.addEventListener("input", render);
+elements.borough.addEventListener("change", render);
+elements.retry.addEventListener("click", loadCafes);
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    elements.search.focus();
+  }
+});
+loadCafes();
