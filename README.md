@@ -13,7 +13,7 @@ A cafe discovery web app for New York City, built with HTML, CSS, and vanilla Ja
 
 ## Live site
 
-[https://cafe-finder-nyc.vercel.app/](https://cafe-finder-nyc.vercel.app/)
+[https://cafe-finder-nyc.vercel.app/](https://cafe-finder-nyc.vercel.app)
 
 ## Run locally
 
