@@ -8,6 +8,7 @@ const elements = {
   borough: document.querySelector("#borough"),
   vegetarian: document.querySelector("#vegetarian-filter"),
   eggFree: document.querySelector("#egg-free-filter"),
+  lactoseFree: document.querySelector("#lactose-free-filter"),
   tradition: document.querySelector("#tradition"),
   title: document.querySelector("#results-title"),
   status: document.querySelector("#status"),
@@ -102,6 +103,9 @@ function toCafe(element) {
     foodTraditions: classifyFoodTraditions(tags.cuisine),
     vegetarian: getDietaryStatus(tags, ["diet:vegetarian", "diet:vegan"]),
     eggFree: getDietaryStatus(tags, ["diet:egg_free", "diet:egg-free", "diet:eggfree"]),
+    lactoseFree: getDietaryStatus(tags, [
+      "diet:lactose_free", "diet:lactose-free", "diet:lactosefree",
+    ]),
     openingHours: tags.opening_hours || "",
     website: tags.website || tags["contact:website"] || "",
     wifi: ["yes", "free", "customers"].includes(tags.internet_access || ""),
@@ -125,6 +129,7 @@ function toNycCafe(row) {
     foodTraditions: [],
     vegetarian: null,
     eggFree: null,
+    lactoseFree: null,
     openingHours: "",
     website: "",
     wifi: false,
@@ -193,6 +198,7 @@ function makeCafeCard(cafe, index) {
   if (cafe.outdoorSeating) tags.append(makeTag("Outdoor seating"));
   if (cafe.vegetarian === true) tags.append(makeTag("Vegetarian options"));
   if (cafe.eggFree === true) tags.append(makeTag("Egg-free options"));
+  if (cafe.lactoseFree === true) tags.append(makeTag("Lactose-free options"));
   for (const tradition of cafe.foodTraditions) {
     tags.append(makeTag(FOOD_TRADITION_LABELS[tradition]));
   }
@@ -269,6 +275,7 @@ function getFilteredCafes() {
       (!borough || `${cafe.borough} ${cafe.address}`.toLocaleLowerCase().includes(borough)) &&
       (!elements.vegetarian.checked || cafe.vegetarian === true) &&
       (!elements.eggFree.checked || cafe.eggFree === true) &&
+      (!elements.lactoseFree.checked || cafe.lactoseFree === true) &&
       (!elements.tradition.value || cafe.foodTraditions.includes(elements.tradition.value));
   });
 }
@@ -276,7 +283,8 @@ function getFilteredCafes() {
 function render() {
   if (!hasLoaded) return;
   const filtered = getFilteredCafes();
-  const hasFoodFilters = elements.vegetarian.checked || elements.eggFree.checked || elements.tradition.value;
+  const hasFoodFilters = elements.vegetarian.checked || elements.eggFree.checked ||
+    elements.lactoseFree.checked || elements.tradition.value;
   elements.title.textContent = `${filtered.length} ${filtered.length === 1 ? "place" : "places"} to pause`;
   elements.status.hidden = filtered.length > 0;
   elements.status.textContent = cafes.length
@@ -372,6 +380,7 @@ elements.search.addEventListener("input", render);
 elements.borough.addEventListener("change", render);
 elements.vegetarian.addEventListener("change", render);
 elements.eggFree.addEventListener("change", render);
+elements.lactoseFree.addEventListener("change", render);
 elements.tradition.addEventListener("change", render);
 elements.retry.addEventListener("click", loadCafes);
 document.addEventListener("keydown", (event) => {

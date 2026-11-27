@@ -11,8 +11,8 @@ A cafe discovery web app for New York City, built with HTML, CSS, and vanilla Ja
 - **OpenStreetMap + Overpass API** — primary cafe listings and map tiles
 - **NYC Open Data** — fallback coffee/tea listings when Overpass is unavailable
 
-Food filters for vegetarian options, egg-free options, and food traditions only
-include listings with explicit source tags. Missing menu information stays
+Food filters for vegetarian, egg-free, lactose-free options, and food traditions
+only include listings with explicit source tags. Missing menu information stays
 unknown and is never treated as confirmation. Cuisine groupings describe
 explicit cuisine tags, not cafe owners or staff.
 

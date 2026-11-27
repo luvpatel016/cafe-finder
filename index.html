@@ -68,9 +68,30 @@
           </div>
           <div class="food-filters" aria-label="Food preferences">
             <fieldset class="dietary-filters">
-              <legend>Dietary options</legend>
-              <label><input id="vegetarian-filter" type="checkbox"> Vegetarian</label>
-              <label><input id="egg-free-filter" type="checkbox"> Egg-free</label>
+              <legend>Dietary preferences</legend>
+              <div class="dietary-options">
+                <label class="dietary-option">
+                  <input id="vegetarian-filter" type="checkbox">
+                  <span class="option-copy">
+                    <strong>Vegetarian</strong>
+                    <small>Vegetarian menu options</small>
+                  </span>
+                </label>
+                <label class="dietary-option">
+                  <input id="egg-free-filter" type="checkbox">
+                  <span class="option-copy">
+                    <strong>Egg-free</strong>
+                    <small>Options explicitly marked egg-free</small>
+                  </span>
+                </label>
+                <label class="dietary-option">
+                  <input id="lactose-free-filter" type="checkbox">
+                  <span class="option-copy">
+                    <strong>Lactose-free</strong>
+                    <small>Options explicitly marked lactose-free</small>
+                  </span>
+                </label>
+              </div>
             </fieldset>
             <label class="tradition-select">
               <span>Food traditions</span>

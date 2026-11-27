@@ -53,14 +53,21 @@ a { color: inherit; text-decoration: none; }
 .search-box kbd { flex: 0 0 auto; border: 1px solid #ebe8e2; border-radius: 3px; padding: 3px 5px; color: #99998f; background: #faf9f6; font-size: 9px; }
 .borough-select { height: 39px; min-width: 151px; display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid #e8e5de; border-radius: 3px; color: #77796f; }
 .borough-select select { width: 100%; border: 0; outline: 0; color: #575e55; background: transparent; font-size: 11px; cursor: pointer; }
-.food-filters { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 11px; border-top: 1px solid #efede7; }
-.dietary-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; padding: 0; border: 0; }
-.dietary-filters legend, .tradition-select > span { margin-right: 2px; color: #73776d; font-size: 10px; font-weight: 700; }
-.dietary-filters label { display: inline-flex; align-items: center; gap: 5px; color: #5f665c; font-size: 10px; cursor: pointer; }
-.dietary-filters input { width: 14px; height: 14px; margin: 0; accent-color: var(--green); }
-.tradition-select { display: flex; align-items: center; gap: 8px; }
-.tradition-select select { min-width: 175px; height: 31px; padding: 0 8px; border: 1px solid #e8e5de; border-radius: 3px; color: #575e55; background: #fff; font-size: 10px; cursor: pointer; }
-.filter-disclaimer { width: 100%; margin: -4px 0 0; color: #898a81; font-size: 9px; line-height: 1.5; }
+.food-filters { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, .34fr); align-items: end; gap: 14px 22px; padding: 16px; border: 1px solid #e9e5db; border-radius: 4px; background: #faf9f5; }
+.dietary-filters { min-width: 0; margin: 0; padding: 0; border: 0; }
+.dietary-filters legend, .tradition-select > span { margin: 0 0 10px; color: #4a584a; font-size: 12px; font-weight: 700; }
+.dietary-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.dietary-option { min-height: 70px; display: flex; align-items: flex-start; gap: 10px; padding: 13px 12px; border: 1px solid #e9e5db; border-radius: 4px; background: #fffefa; cursor: pointer; transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease; }
+.dietary-option:hover { border-color: #b6c1af; background: #fff; }
+.dietary-option:has(input:checked) { border-color: #738a70; background: #f1f4ed; box-shadow: inset 0 0 0 1px #738a70; }
+.dietary-option input { width: 17px; height: 17px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--green); }
+.option-copy { display: grid; gap: 5px; }
+.option-copy strong { color: var(--green-dark); font-size: 12px; }
+.option-copy small { color: #7d8077; font-size: 10px; line-height: 1.35; }
+.tradition-select { min-width: 0; display: flex; flex-direction: column; }
+.tradition-select > span { margin-bottom: 10px; }
+.tradition-select select { width: 100%; height: 43px; padding: 0 10px; border: 1px solid #e2ded4; border-radius: 4px; color: #575e55; background: #fffefa; font-size: 12px; cursor: pointer; }
+.filter-disclaimer { width: 100%; margin: -3px 0 0; color: #777a71; font-size: 10px; line-height: 1.5; }
 .finder-body { min-height: 575px; display: grid; grid-template-columns: minmax(330px, 39%) 1fr; }
 .results-pane { max-height: 650px; display: flex; flex-direction: column; border-right: 1px solid var(--line); overflow: hidden; }
 .results-heading { min-height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 15px; }
@@ -119,10 +126,9 @@ a { color: inherit; text-decoration: none; }
   .finder-toolbar { flex-direction: column; align-items: stretch; gap: 11px; padding: 13px; }
   .primary-filters { flex-direction: column; align-items: stretch; gap: 9px; }
   .borough-select { width: 100%; }
-  .food-filters { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .dietary-filters { gap: 8px 12px; }
-  .tradition-select { width: 100%; justify-content: space-between; }
-  .tradition-select select { flex: 1; min-width: 0; }
+  .food-filters { grid-template-columns: 1fr; gap: 16px; padding: 13px; }
+  .dietary-options { grid-template-columns: 1fr; }
+  .dietary-option { min-height: 64px; }
   .finder-body { display: flex; flex-direction: column-reverse; }
   .map-pane { min-height: 330px; }
   .cafe-map { min-height: 330px; }
