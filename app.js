@@ -3,6 +3,7 @@
 const NYC_BOUNDS = "(40.4774,-74.2591,40.9176,-73.7004)";
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const NYC_OPEN_DATA_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json";
+const VERIFIED_MENU_URL = "./data/verified-menu-items.json";
 const elements = {
   search: document.querySelector("#search"),
   borough: document.querySelector("#borough"),
@@ -41,6 +42,9 @@ const FOOD_TRADITIONS = {
 };
 
 let cafes = [];
+let verifiedMenuCafes = [];
+let menuCatalogLoading = true;
+let menuCatalogError = null;
 let markers = new Map();
 let selectedCafeId = null;
 let hasLoaded = false;
@@ -256,12 +260,131 @@ function makeCafeCard(cafe, index) {
   return article;
 }
 
+function makeMenuItemCard(entry, index) {
+  const { cafe, item } = entry;
+  const article = document.createElement("article");
+  article.className = "menu-item-card";
+
+  const topLine = document.createElement("div");
+  topLine.className = "menu-item-topline";
+  const number = document.createElement("span");
+  number.className = "card-index";
+  number.textContent = String(index + 1).padStart(2, "0");
+  const neighborhood = document.createElement("span");
+  neighborhood.className = "card-cuisine";
+  neighborhood.textContent = cafe.neighborhood;
+  topLine.append(number, neighborhood);
+
+  const name = document.createElement("h3");
+  name.textContent = item.name;
+  const cafeName = document.createElement("p");
+  cafeName.className = "menu-item-cafe";
+  cafeName.textContent = `${cafe.name} · ${cafe.address}`;
+  article.append(topLine, name, cafeName);
+
+  if (item.description) {
+    const description = document.createElement("p");
+    description.className = "menu-item-description";
+    description.textContent = item.description;
+    article.append(description);
+  }
+
+  const tags = document.createElement("div");
+  tags.className = "card-tags";
+  for (const tag of item.dietaryTags) {
+    tags.append(makeTag(DIETARY_LABELS[tag]));
+  }
+  article.append(tags);
+
+  const footer = document.createElement("div");
+  footer.className = "card-footer";
+  footer.append(makeDirections(cafe, "card"));
+  const menuUrl = safeWebsite(item.sourceUrl || cafe.menuUrl);
+  if (menuUrl) {
+    const sourceLink = document.createElement("a");
+    sourceLink.className = "card-website";
+    sourceLink.href = menuUrl;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = `Menu source · checked ${cafe.lastVerified}`;
+    footer.append(sourceLink);
+  }
+  article.append(footer);
+  return article;
+}
+
 const FOOD_TRADITION_LABELS = {
   asian: "Asian",
   south_asian: "South Asian",
   hispanic_latine: "Hispanic / Latine",
   african_diaspora: "African & diaspora",
 };
+
+const DIETARY_LABELS = {
+  vegetarian: "Vegetarian",
+  egg_free: "Egg-free",
+  lactose_free: "Lactose-free",
+};
+
+function hasDietaryPreferences() {
+  return elements.vegetarian.checked || elements.eggFree.checked || elements.lactoseFree.checked;
+}
+
+function getFilteredMenuItems() {
+  const query = elements.search.value.trim().toLocaleLowerCase();
+  const borough = elements.borough.value;
+  const tradition = elements.tradition.value;
+  const preferences = [
+    elements.vegetarian.checked && "vegetarian",
+    elements.eggFree.checked && "egg_free",
+    elements.lactoseFree.checked && "lactose_free",
+  ].filter(Boolean);
+
+  return verifiedMenuCafes.flatMap((cafe) => {
+    const cafeSearch = `${cafe.name} ${cafe.address} ${cafe.neighborhood}`.toLocaleLowerCase();
+    const matchesCafe = (!borough || `${cafe.borough} ${cafe.address} ${cafe.neighborhood}`.toLocaleLowerCase().includes(borough)) &&
+      (!tradition || cafe.foodTraditions.includes(tradition));
+    if (!matchesCafe) return [];
+
+    return cafe.items
+      .filter((item) => {
+        const itemSearch = `${item.name} ${item.description || ""}`.toLocaleLowerCase();
+        return preferences.every((preference) => item.dietaryTags.includes(preference)) &&
+          (!query || itemSearch.includes(query) || cafeSearch.includes(query));
+      })
+      .map((item) => ({ cafe, item }));
+  });
+}
+
+async function loadVerifiedMenuCatalog() {
+  try {
+    const response = await fetch(VERIFIED_MENU_URL);
+    if (!response.ok) throw new Error(`Menu catalog returned HTTP ${response.status}.`);
+    const data = await response.json();
+    if (!Array.isArray(data.cafes)) {
+      throw new Error("Menu catalog does not contain a cafes list.");
+    }
+
+    verifiedMenuCafes = data.cafes.map((cafe) => ({
+      ...cafe,
+      borough: cafe.borough || "Manhattan",
+      foodTraditions: classifyFoodTraditions((cafe.cuisineTags || []).join(";")),
+      items: (Array.isArray(cafe.items) ? cafe.items : []).filter((item) =>
+        typeof item.name === "string" &&
+        Array.isArray(item.dietaryTags) &&
+        item.dietaryTags.length > 0 &&
+        item.dietaryTags.every((tag) => Object.hasOwn(DIETARY_LABELS, tag)),
+      ),
+    }));
+    menuCatalogError = null;
+  } catch (error) {
+    console.error("Could not load the verified menu catalog.", error);
+    menuCatalogError = "Verified menu details couldn't be loaded. Please try again.";
+  } finally {
+    menuCatalogLoading = false;
+    render();
+  }
+}
 
 function createPopup(cafe) {
   const popup = document.createElement("div");
@@ -316,8 +439,42 @@ function getFilteredCafes() {
   });
 }
 
+function showMenuItems() {
+  if (menuCatalogLoading) {
+    elements.title.textContent = "Loading verified menu items…";
+    elements.status.hidden = false;
+    elements.status.textContent = "Loading verified menu items…";
+    elements.list.replaceChildren();
+    elements.note.hidden = true;
+    return;
+  }
+  if (menuCatalogError) {
+    elements.title.textContent = "Menu details unavailable";
+    elements.status.hidden = false;
+    elements.status.textContent = menuCatalogError;
+    elements.list.replaceChildren();
+    elements.note.hidden = true;
+    return;
+  }
+
+  const items = getFilteredMenuItems();
+  elements.title.textContent = `${items.length} verified menu ${items.length === 1 ? "item" : "items"}`;
+  elements.status.hidden = items.length > 0;
+  elements.status.textContent = "No verified menu items match. Items without a clear source-backed dietary label are left out.";
+  elements.list.replaceChildren(...items.map(makeMenuItemCard));
+  elements.note.hidden = false;
+  elements.note.textContent = "Menu labels reflect the linked source and may change. Always confirm ingredients and allergy needs with the cafe.";
+  const visibleCafes = [...new Map(items.map(({ cafe }) => [cafe.name, cafe])).values()];
+  updateMap(visibleCafes);
+}
+
 function render() {
   if (!hasLoaded) return;
+  if (hasDietaryPreferences()) {
+    showMenuItems();
+    return;
+  }
+
   const filtered = getFilteredCafes();
   const hasFoodFilters = elements.vegetarian.checked || elements.eggFree.checked ||
     elements.lactoseFree.checked || elements.tradition.value;
@@ -425,4 +582,5 @@ document.addEventListener("keydown", (event) => {
     elements.search.focus();
   }
 });
+loadVerifiedMenuCatalog();
 loadCafes();

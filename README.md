@@ -17,6 +17,11 @@ only include listings with explicit source tags. Missing menu information stays
 unknown and is never treated as confirmation. Cuisine groupings describe
 explicit cuisine tags, not cafe owners or staff.
 
+Dietary filters show individual menu items only when a source link and a clear
+dietary label are available. The menu pilot is scoped to the East Village and
+Lower East Side; only confirmed cafes and menu items are added to
+`data/verified-menu-items.json`.
+
 ## Live site
 
 [https://cafe-finder-nyc.vercel.app/](https://cafe-finder-nyc.vercel.app)

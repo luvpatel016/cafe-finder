@@ -77,6 +77,12 @@ a { color: inherit; text-decoration: none; }
 .cafe-card { position: relative; border-top: 1px solid #efede7; transition: background 150ms ease; }
 .cafe-card:hover, .cafe-card-selected { background: #f7f5ef; }
 .cafe-card-selected { box-shadow: inset 3px 0 var(--clay); }
+.menu-item-card { padding: 16px 22px 14px; border-top: 1px solid #efede7; }
+.menu-item-topline { display: flex; align-items: center; gap: 9px; }
+.menu-item-card h3 { margin: 10px 0 5px; color: var(--green-dark); font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 400; }
+.menu-item-cafe { margin: 0; color: #777a71; font-size: 11px; }
+.menu-item-description { margin: 10px 0 0; color: #5f665c; font-size: 11px; line-height: 1.5; }
+.menu-item-card .card-footer { padding: 12px 0 0; }
 .cafe-card-main { width: 100%; display: block; padding: 16px 22px 15px; border: 0; text-align: left; color: inherit; background: transparent; cursor: pointer; }
 .cafe-card-main:focus-visible { outline: 2px solid #9baa95; outline-offset: -3px; }
 .card-topline { display: flex; align-items: center; gap: 9px; }
