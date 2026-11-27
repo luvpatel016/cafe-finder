@@ -10,6 +10,7 @@ A cafe discovery web app for New York City, built with HTML, CSS, and vanilla Ja
 - **Leaflet** — interactive map
 - **OpenStreetMap + Overpass API** — primary cafe listings and map tiles
 - **NYC Open Data** — fallback coffee/tea listings when Overpass is unavailable
+- Apple Maps and Google Maps directions from cafe cards and map popups
 
 Food filters for vegetarian, egg-free, lactose-free options, and food traditions
 only include listings with explicit source tags. Missing menu information stays

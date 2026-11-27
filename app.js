@@ -159,6 +159,39 @@ function makeTag(text, iconText) {
   return tag;
 }
 
+function makeDirections(cafe, location) {
+  const section = document.createElement("div");
+  section.className = `${location}-directions`;
+
+  const heading = document.createElement("span");
+  heading.className = "directions-label";
+  heading.textContent = "Get directions";
+
+  const links = document.createElement("div");
+  links.className = "direction-links";
+
+  const appleMaps = new URL("https://maps.apple.com/");
+  appleMaps.searchParams.set("daddr", `${cafe.lat},${cafe.lon}`);
+  appleMaps.searchParams.set("q", cafe.name);
+
+  const googleMaps = new URL("https://www.google.com/maps/dir/");
+  googleMaps.searchParams.set("api", "1");
+  googleMaps.searchParams.set("destination", `${cafe.lat},${cafe.lon}`);
+
+  for (const [label, url] of [["Apple Maps", appleMaps], ["Google Maps", googleMaps]]) {
+    const link = document.createElement("a");
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", `${label} directions to ${cafe.name}`);
+    link.textContent = label;
+    links.append(link);
+  }
+
+  section.append(heading, links);
+  return section;
+}
+
 function makeCafeCard(cafe, index) {
   const article = document.createElement("article");
   article.className = `cafe-card${cafe.id === selectedCafeId ? " cafe-card-selected" : ""}`;
@@ -205,7 +238,9 @@ function makeCafeCard(cafe, index) {
   if (cafe.openingHours) tags.append(makeTag(cafe.openingHours));
 
   button.append(topLine, title, address, tags);
-  article.append(button);
+  const footer = document.createElement("div");
+  footer.className = "card-footer";
+  footer.append(makeDirections(cafe, "card"));
 
   const website = safeWebsite(cafe.website);
   if (website) {
@@ -215,8 +250,9 @@ function makeCafeCard(cafe, index) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "Visit website ↗";
-    article.append(link);
+    footer.append(link);
   }
+  article.append(button, footer);
   return article;
 }
 
@@ -233,7 +269,7 @@ function createPopup(cafe) {
   title.textContent = cafe.name;
   const address = document.createElement("div");
   address.textContent = cafe.address;
-  popup.append(title, address);
+  popup.append(title, address, makeDirections(cafe, "popup"));
   return popup;
 }
 

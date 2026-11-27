@@ -88,7 +88,14 @@ a { color: inherit; text-decoration: none; }
 .card-address svg { width: 13px; height: 13px; flex: 0 0 auto; fill: none; stroke: var(--clay); stroke-width: 1.7; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .card-tags span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border: 1px solid #eeece5; border-radius: 2px; color: #72766c; font-size: 9px; }
-.card-website { display: inline-flex; align-items: center; gap: 5px; margin: -5px 22px 14px; color: var(--clay); font-size: 10px; }
+.card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 22px 14px; }
+.card-directions, .popup-directions { display: grid; gap: 6px; }
+.directions-label { color: #777a71; font-size: 9px; font-weight: 700; }
+.direction-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.direction-links a { display: inline-flex; align-items: center; min-height: 28px; padding: 5px 8px; border: 1px solid #e5e2d9; border-radius: 3px; color: var(--green-dark); background: #fffefa; font-size: 10px; font-weight: 600; }
+.direction-links a:hover, .direction-links a:focus-visible { border-color: #9baa95; background: #f1f4ed; text-decoration: none; }
+.popup-directions { margin-top: 10px; }
+.card-website { display: inline-flex; align-items: center; gap: 5px; color: var(--clay); font-size: 10px; }
 .card-website:hover { text-decoration: underline; }
 .data-note { margin: 0; padding: 12px 20px; border-top: 1px solid #efede7; color: #939389; font-size: 9px; }
 .state-message { display: flex; flex: 1; align-items: center; justify-content: center; gap: 10px; padding: 30px; color: #81847b; font-size: 12px; text-align: center; }
