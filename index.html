@@ -46,24 +46,47 @@
 
       <section class="finder-panel" aria-label="Find a cafe">
         <div class="finder-toolbar">
-          <label class="search-box">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <span class="sr-only">Search cafes, neighborhoods, or coffee</span>
-            <input id="search" type="search" placeholder="Try “East Village” or “espresso”" autocomplete="off">
-            <kbd>⌘ K</kbd>
-          </label>
-          <label class="borough-select">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"></path></svg>
-            <span class="sr-only">Filter by borough</span>
-            <select id="borough">
-              <option value="">All boroughs</option>
-              <option value="manhattan">Manhattan</option>
-              <option value="brooklyn">Brooklyn</option>
-              <option value="queens">Queens</option>
-              <option value="bronx">Bronx</option>
-              <option value="staten island">Staten Island</option>
-            </select>
-          </label>
+          <div class="primary-filters">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+              <span class="sr-only">Search cafes, neighborhoods, or coffee</span>
+              <input id="search" type="search" placeholder="Try “East Village” or “espresso”" autocomplete="off">
+              <kbd>⌘ K</kbd>
+            </label>
+            <label class="borough-select">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"></path></svg>
+              <span class="sr-only">Filter by borough</span>
+              <select id="borough">
+                <option value="">All boroughs</option>
+                <option value="manhattan">Manhattan</option>
+                <option value="brooklyn">Brooklyn</option>
+                <option value="queens">Queens</option>
+                <option value="bronx">Bronx</option>
+                <option value="staten island">Staten Island</option>
+              </select>
+            </label>
+          </div>
+          <div class="food-filters" aria-label="Food preferences">
+            <fieldset class="dietary-filters">
+              <legend>Dietary options</legend>
+              <label><input id="vegetarian-filter" type="checkbox"> Vegetarian</label>
+              <label><input id="egg-free-filter" type="checkbox"> Egg-free</label>
+            </fieldset>
+            <label class="tradition-select">
+              <span>Food traditions</span>
+              <select id="tradition">
+                <option value="">All traditions</option>
+                <option value="asian">Asian (East &amp; Southeast)</option>
+                <option value="south_asian">South Asian</option>
+                <option value="hispanic_latine">Hispanic / Latine</option>
+                <option value="african_diaspora">African &amp; diaspora cuisines</option>
+              </select>
+            </label>
+          </div>
+          <p class="filter-disclaimer">
+            Only explicitly tagged menu and cuisine details count. Missing details stay unknown—not a “no.”
+            Food traditions describe cuisine tags, not cafe owners.
+          </p>
         </div>
 
         <div class="finder-body">
@@ -82,7 +105,7 @@
             <button class="retry-button" id="retry" type="button" hidden>Try again</button>
             <div class="cafe-list" id="cafe-list"></div>
             <p class="data-note" id="data-note" hidden>
-              A living list, mapped with help from OpenStreetMap.
+              Listings are community maintained. Menu details may be incomplete.
             </p>
           </aside>
 

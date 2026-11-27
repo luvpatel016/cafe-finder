@@ -6,11 +6,37 @@ const NYC_OPEN_DATA_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json
 const elements = {
   search: document.querySelector("#search"),
   borough: document.querySelector("#borough"),
+  vegetarian: document.querySelector("#vegetarian-filter"),
+  eggFree: document.querySelector("#egg-free-filter"),
+  tradition: document.querySelector("#tradition"),
   title: document.querySelector("#results-title"),
   status: document.querySelector("#status"),
   list: document.querySelector("#cafe-list"),
   note: document.querySelector("#data-note"),
   retry: document.querySelector("#retry"),
+};
+
+const FOOD_TRADITIONS = {
+  asian: new Set([
+    "asian", "chinese", "japanese", "korean", "thai", "vietnamese", "indonesian",
+    "malaysian", "filipino", "taiwanese", "lao", "burmese", "cambodian",
+    "singaporean", "mongolian",
+  ]),
+  south_asian: new Set([
+    "south_asian", "indian", "pakistani", "bangladeshi", "sri_lankan", "nepali",
+    "tibetan",
+  ]),
+  hispanic_latine: new Set([
+    "hispanic", "latin_american", "mexican", "brazilian", "peruvian", "colombian",
+    "argentinian", "venezuelan", "cuban", "puerto_rican", "dominican",
+    "salvadoran", "guatemalan", "honduran", "nicaraguan", "bolivian", "chilean",
+    "ecuadorian", "uruguayan",
+  ]),
+  african_diaspora: new Set([
+    "african", "west_african", "east_african", "ethiopian", "nigerian", "ghanaian",
+    "senegalese", "kenyan", "south_african", "soul", "soul_food", "southern",
+    "jamaican", "haitian", "trinidadian", "guyanese",
+  ]),
 };
 
 let cafes = [];
@@ -33,6 +59,31 @@ function createMap() {
   }).addTo(map);
 }
 
+function hasExplicitYes(value) {
+  return ["yes", "only", "available"].includes(String(value || "").trim().toLowerCase());
+}
+
+function getDietaryStatus(tags, keys) {
+  const values = keys
+    .map((key) => String(tags[key] || "").trim().toLowerCase())
+    .filter(Boolean);
+  const hasYes = values.some((value) => hasExplicitYes(value));
+  const hasNo = values.some((value) => ["no", "none"].includes(value));
+
+  if (hasYes === hasNo) return null;
+  return hasYes;
+}
+
+function classifyFoodTraditions(cuisineValue) {
+  const cuisineTags = String(cuisineValue || "")
+    .split(";")
+    .map((tag) => tag.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
+
+  return Object.entries(FOOD_TRADITIONS)
+    .filter(([, tags]) => cuisineTags.some((tag) => tags.has(tag)))
+    .map(([tradition]) => tradition);
+}
+
 function toCafe(element) {
   const tags = element.tags || {};
   const lat = element.lat ?? element.center?.lat;
@@ -48,6 +99,9 @@ function toCafe(element) {
     address: street || tags["addr:suburb"] || tags["addr:neighbourhood"] || "Address not listed",
     borough: tags["addr:borough"] || tags["addr:city"] || tags["addr:suburb"] || "",
     cuisine: (tags.cuisine || "Cafe").replaceAll(";", ", "),
+    foodTraditions: classifyFoodTraditions(tags.cuisine),
+    vegetarian: getDietaryStatus(tags, ["diet:vegetarian", "diet:vegan"]),
+    eggFree: getDietaryStatus(tags, ["diet:egg_free", "diet:egg-free", "diet:eggfree"]),
     openingHours: tags.opening_hours || "",
     website: tags.website || tags["contact:website"] || "",
     wifi: ["yes", "free", "customers"].includes(tags.internet_access || ""),
@@ -68,6 +122,9 @@ function toNycCafe(row) {
     address: [row.building, row.street, row.boro].filter(Boolean).join(" "),
     borough: row.boro || "",
     cuisine: "Coffee/Tea",
+    foodTraditions: [],
+    vegetarian: null,
+    eggFree: null,
     openingHours: "",
     website: "",
     wifi: false,
@@ -134,6 +191,11 @@ function makeCafeCard(cafe, index) {
   tags.className = "card-tags";
   if (cafe.wifi) tags.append(makeTag("Wi-Fi", "⌁"));
   if (cafe.outdoorSeating) tags.append(makeTag("Outdoor seating"));
+  if (cafe.vegetarian === true) tags.append(makeTag("Vegetarian options"));
+  if (cafe.eggFree === true) tags.append(makeTag("Egg-free options"));
+  for (const tradition of cafe.foodTraditions) {
+    tags.append(makeTag(FOOD_TRADITION_LABELS[tradition]));
+  }
   if (cafe.openingHours) tags.append(makeTag(cafe.openingHours));
 
   button.append(topLine, title, address, tags);
@@ -151,6 +213,13 @@ function makeCafeCard(cafe, index) {
   }
   return article;
 }
+
+const FOOD_TRADITION_LABELS = {
+  asian: "Asian",
+  south_asian: "South Asian",
+  hispanic_latine: "Hispanic / Latine",
+  african_diaspora: "African & diaspora",
+};
 
 function createPopup(cafe) {
   const popup = document.createElement("div");
@@ -197,23 +266,29 @@ function getFilteredCafes() {
   return cafes.filter((cafe) => {
     const searchable = `${cafe.name} ${cafe.address} ${cafe.borough} ${cafe.cuisine}`.toLocaleLowerCase();
     return (!query || searchable.includes(query)) &&
-      (!borough || `${cafe.borough} ${cafe.address}`.toLocaleLowerCase().includes(borough));
+      (!borough || `${cafe.borough} ${cafe.address}`.toLocaleLowerCase().includes(borough)) &&
+      (!elements.vegetarian.checked || cafe.vegetarian === true) &&
+      (!elements.eggFree.checked || cafe.eggFree === true) &&
+      (!elements.tradition.value || cafe.foodTraditions.includes(elements.tradition.value));
   });
 }
 
 function render() {
   if (!hasLoaded) return;
   const filtered = getFilteredCafes();
+  const hasFoodFilters = elements.vegetarian.checked || elements.eggFree.checked || elements.tradition.value;
   elements.title.textContent = `${filtered.length} ${filtered.length === 1 ? "place" : "places"} to pause`;
   elements.status.hidden = filtered.length > 0;
   elements.status.textContent = cafes.length
-    ? "No cafes match that search. Try another name or borough."
+    ? hasFoodFilters
+      ? "No listings match those food filters. Only explicit source tags count; unknown details are not included."
+      : "No cafes match that search. Try another name or borough."
     : "No named cafes were found. Try again later.";
   elements.list.replaceChildren(...filtered.map(makeCafeCard));
-  elements.note.hidden = filtered.length === 0;
+  elements.note.hidden = !hasLoaded;
   elements.note.textContent = cafeDataSource === "OpenStreetMap"
-    ? "Cafe details are community maintained through OpenStreetMap."
-    : "NYC Health Department coffee/tea listings; some may be other coffee/tea businesses.";
+    ? "Food filters use only explicit OpenStreetMap tags; menu details may be incomplete."
+    : "NYC coffee/tea listings have no menu tags; food filters only match explicit OpenStreetMap details.";
   updateMap(filtered);
 }
 
@@ -295,6 +370,9 @@ async function loadCafes() {
 createMap();
 elements.search.addEventListener("input", render);
 elements.borough.addEventListener("change", render);
+elements.vegetarian.addEventListener("change", render);
+elements.eggFree.addEventListener("change", render);
+elements.tradition.addEventListener("change", render);
 elements.retry.addEventListener("click", loadCafes);
 document.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {

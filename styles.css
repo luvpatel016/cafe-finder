@@ -43,7 +43,8 @@ a { color: inherit; text-decoration: none; }
 .stamp-line { width: 28px; height: 1px; background: #c9c4b8; }
 
 .finder-panel { border: 1px solid #e6e2d9; border-radius: 5px; background: var(--white); box-shadow: 0 10px 40px rgb(52 62 47 / 4%); overflow: hidden; }
-.finder-toolbar { height: 67px; display: flex; align-items: center; gap: 13px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.finder-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 11px 13px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.primary-filters { width: 100%; display: flex; align-items: center; gap: 13px; }
 .search-box { height: 39px; display: flex; flex: 1; align-items: center; gap: 11px; padding: 0 12px; border: 1px solid #e8e5de; border-radius: 3px; color: #898b82; background: #fff; }
 .search-box:focus-within { border-color: #9baa95; box-shadow: 0 0 0 3px rgb(67 91 72 / 8%); }
 .search-box svg, .borough-select svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
@@ -52,6 +53,14 @@ a { color: inherit; text-decoration: none; }
 .search-box kbd { flex: 0 0 auto; border: 1px solid #ebe8e2; border-radius: 3px; padding: 3px 5px; color: #99998f; background: #faf9f6; font-size: 9px; }
 .borough-select { height: 39px; min-width: 151px; display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid #e8e5de; border-radius: 3px; color: #77796f; }
 .borough-select select { width: 100%; border: 0; outline: 0; color: #575e55; background: transparent; font-size: 11px; cursor: pointer; }
+.food-filters { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 11px; border-top: 1px solid #efede7; }
+.dietary-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; padding: 0; border: 0; }
+.dietary-filters legend, .tradition-select > span { margin-right: 2px; color: #73776d; font-size: 10px; font-weight: 700; }
+.dietary-filters label { display: inline-flex; align-items: center; gap: 5px; color: #5f665c; font-size: 10px; cursor: pointer; }
+.dietary-filters input { width: 14px; height: 14px; margin: 0; accent-color: var(--green); }
+.tradition-select { display: flex; align-items: center; gap: 8px; }
+.tradition-select select { min-width: 175px; height: 31px; padding: 0 8px; border: 1px solid #e8e5de; border-radius: 3px; color: #575e55; background: #fff; font-size: 10px; cursor: pointer; }
+.filter-disclaimer { width: 100%; margin: -4px 0 0; color: #898a81; font-size: 9px; line-height: 1.5; }
 .finder-body { min-height: 575px; display: grid; grid-template-columns: minmax(330px, 39%) 1fr; }
 .results-pane { max-height: 650px; display: flex; flex-direction: column; border-right: 1px solid var(--line); overflow: hidden; }
 .results-heading { min-height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 15px; }
@@ -107,8 +116,13 @@ a { color: inherit; text-decoration: none; }
   .intro h1 { font-size: clamp(36px, 8vw, 48px); }
   .intro-description { max-width: 290px; font-size: 12px; }
   .city-stamp { display: none; }
-  .finder-toolbar { height: auto; flex-direction: column; align-items: stretch; gap: 9px; padding: 13px; }
+  .finder-toolbar { flex-direction: column; align-items: stretch; gap: 11px; padding: 13px; }
+  .primary-filters { flex-direction: column; align-items: stretch; gap: 9px; }
   .borough-select { width: 100%; }
+  .food-filters { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .dietary-filters { gap: 8px 12px; }
+  .tradition-select { width: 100%; justify-content: space-between; }
+  .tradition-select select { flex: 1; min-width: 0; }
   .finder-body { display: flex; flex-direction: column-reverse; }
   .map-pane { min-height: 330px; }
   .cafe-map { min-height: 330px; }
